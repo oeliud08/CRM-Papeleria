@@ -1,0 +1,140 @@
+.reportes-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.reportes-header h1 {
+  margin: 0;
+  color: #1C2638;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.reportes-header p {
+  margin: 4px 0 0;
+  color: #707A8F;
+  font-size: 14px;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.kpi-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E3DB;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-card.alert {
+  background-color: #FCEBEB;
+}
+
+.kpi-card.alert .kpi-value {
+  color: #D92929;
+}
+
+.kpi-label {
+  margin: 0;
+  color: #707A8F;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.kpi-value {
+  margin: 0;
+  color: #1C2638;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.kpi-subtext {
+  margin: 0;
+  color: #707A8F;
+  font-size: 14px;
+}
+
+.report-row {
+  display: flex;
+  gap: 16px;
+}
+
+.category-bars,
+.payment-breakdown {
+  flex: 1;
+  background-color: #FFFFFF;
+  border: 1px solid #E6E3DB;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.category-bars h3,
+.payment-breakdown h3 {
+  margin: 0 0 16px;
+  color: #1C2638;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.bar-label {
+  width: 110px;
+  font-size: 14px;
+  color: #1C2638;
+}
+
+.bar-track {
+  flex: 1;
+  height: 12px;
+  background-color: #FAF7F2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background-color: #0A8C80;
+  border-radius: 999px;
+}
+
+.bar-fill.amber {
+  background-color: #F29E0D;
+}
+
+.bar-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #1C2638;
+  min-width: 70px;
+  text-align: right;
+}
+
+.report-conclusion {
+  background-color: #FAF7F2;
+  border: 1px solid #E6E3DB;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.report-conclusion h3 {
+  margin: 0 0 8px;
+  color: #1C2638;
+}
+
+.report-conclusion p {
+  margin: 0;
+  font-size: 14px;
+  color: #1C2638;
+  line-height: 1.5;
+}
