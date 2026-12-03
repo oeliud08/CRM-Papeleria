@@ -64,3 +64,9 @@
   cursor: pointer;
   color: #D92929;
 }
+
+.error-message {
+  margin: 0;
+  color: #D92929;
+  font-size: 14px;
+}
