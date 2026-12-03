@@ -1,0 +1,60 @@
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment-methods h3 {
+  margin: 0;
+  color: #1C2638;
+  font-size: 16px;
+}
+
+.payment-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.payment-button {
+  flex: 1;
+  background-color: #FFFFFF;
+  border: 1px solid #E6E3DB;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  color: #1C2638;
+}
+
+.payment-button.activo {
+  border-color: #0A8C80;
+  background-color: #EBF7F5;
+  color: #0A8C80;
+  font-weight: bold;
+}
+
+.change-calculator {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #1C2638;
+}
+
+.change-calculator label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.change-calculator input {
+  padding: 10px;
+  border: 1px solid #E6E3DB;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.change-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+}

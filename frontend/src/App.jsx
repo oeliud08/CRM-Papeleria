@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import Layout from './components/layout/Layout'
-import Login from './pages/Login'
-import ProductCard from './components/sales/ProductCard'
+import Ventas from './pages/Ventas'
+import Panel from './pages/Panel'
 
 function App() {
   const [active, setActive] = useState("Ventas")
 
   return (
-    <ProductCard
-      product={products[0]}
-      onAddToCart={(p) => console.log("Agregar al carrito:", p.name)}
-    />
+    <Layout active={active} onSelect={setActive}>
+
+      {active === "Ventas" && <Ventas />}
+      {active === "Panel" && <h1>{active === 'Panel' && <Panel/>}</h1>}
+      {active === "Inventario" && <h1>Inventario (próximamente)</h1>}
+      {active === "Clientes" && <h1>Clientes (próximamente)</h1>}
+      {active === "Reportes" && <h1>Reportes (próximamente)</h1>}
+    </Layout>
   )
 }
 

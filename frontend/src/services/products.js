@@ -8,3 +8,4 @@ export const products = [
   { id: 7, name: "Pluma azul", price: 8, category: "Escritura", stock: 120 },
   { id: 8, name: "Colores 12 piezas", price: 65, category: "Arte", stock: 30 },
 ]
+export default products
