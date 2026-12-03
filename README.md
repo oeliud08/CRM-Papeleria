@@ -53,5 +53,7 @@ crm-papeleria/
 
 ## Cómo correrlo
 
-Aún no hay código para correr. Las instrucciones de instalación
-llegan con el Paso 1.1, cuando exista el proyecto Django.
+Para usar la papelería: doble clic en `start.bat` y abre
+http://localhost:5173. La primera vez, la página pide los PINs del
+dueño y del empleado. Para programadores: los comandos manuales están
+en `backend/README.md`.
