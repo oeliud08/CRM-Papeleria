@@ -3,7 +3,7 @@ const SalesChart = ({ data }) => {
 
   return (
     <div className="sales-chart">
-      <h1>Ventas de la semana</h1>
+      <h3>Ventas de la semana</h3>
       <div className="chart-bars">
         {data.map((d) => (
           <div key={d.day} className="chart-column">
