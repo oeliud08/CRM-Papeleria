@@ -1,4 +1,4 @@
-import {kpis, weeklySales} from '../components/dashboard/dashboard';
+import {kpis, weeklySales} from '../services/dashboard';
 import KpiCard from '../components/dashboard/KpiCard';
 import './Panel.css';
 import SalesChart from '../components/dashboard/SalesChart';
@@ -9,16 +9,16 @@ const Panel = () => {
     <div className="panel-page">
         <h1>Panel de control</h1>
         <div className="kpi-row">
-        {kpis.map((kpis) => (
+        {kpis.map((kpi) => (
             <KpiCard 
-                key={kpis.id}
-                label={kpis.label}
-                value={kpis.value}
-                change={kpis.change}
+                key={kpi.id}
+                label={kpi.label}
+                value={kpi.value}
+                change={kpi.change}
             />
         ))}
-        <SalesChart data={weeklySales} />
         </div>
+        <SalesChart data={weeklySales} />
     </div>
   )
 }
