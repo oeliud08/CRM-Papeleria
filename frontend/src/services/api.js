@@ -45,3 +45,14 @@ export async function getReports() {
 export async function getCustomers() {
   return request('/customers/');
 }
+
+export async function getSetupStatus() {
+  return request('/setup-status/');
+}
+
+export async function setup(pins) {
+  return request('/setup/', {
+    method: 'POST',
+    body: JSON.stringify(pins),
+  });
+}

@@ -48,3 +48,13 @@ Cámbialos en el admin antes de usar el sistema de verdad.
    antes de exponer el backend a internet.
 2. **SECRET_KEY es un valor de desarrollo.** Hay que cambiarlo antes
    de cualquier uso en producción.
+
+## Para el cliente (sin terminal)
+
+Doble clic en `start.bat` en la carpeta del proyecto. Eso aplica las
+migraciones y prende el backend y la tienda. La primera vez, la página
+de login pide los PINs del dueño y del empleado y crea el catálogo
+inicial; después se entra con el PIN como siempre.
+
+El comando `crear_usuarios` sigue existiendo para programadores, pero
+ya no hace falta para la configuración inicial.

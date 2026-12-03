@@ -129,3 +129,25 @@
   font-size: 14px;
   text-align: center;
 }
+
+.setup-title {
+  margin: 0;
+  color: #1C2638;
+  font-size: 20px;
+  text-align: center;
+}
+
+.setup-subtitle {
+  font-size: 14px;
+  color: #707A8F;
+  text-align: center;
+  margin: 4px 0 16px;
+}
+
+.setup-pin-label {
+  font-size: 14px;
+  color: #1C2638;
+  display: block;
+  margin: 12px 0 4px;
+  text-align: left;
+}
