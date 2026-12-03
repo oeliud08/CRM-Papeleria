@@ -109,3 +109,16 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+:root {
+  color-scheme: light;
+}
+
+input {
+  background-color: #FFFFFF;
+  color: #1C2638;
+}
+
+input::placeholder {
+  color: #707A8F;
+}
