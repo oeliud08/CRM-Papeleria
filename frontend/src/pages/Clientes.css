@@ -123,3 +123,9 @@
   cursor: pointer;
   color: #1C2638;
 }
+
+.error-message {
+  margin: 0;
+  color: #D92929;
+  font-size: 14px;
+}

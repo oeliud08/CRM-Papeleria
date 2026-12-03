@@ -122,3 +122,10 @@
 .role-card h3 {
   margin: 0;
 }
+
+.login-error {
+  margin: 0;
+  color: #D92929;
+  font-size: 14px;
+  text-align: center;
+}

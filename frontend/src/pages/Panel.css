@@ -263,3 +263,9 @@
   border: none;
   cursor: pointer;
 }
+
+.error-message {
+  margin: 0;
+  color: #D92929;
+  font-size: 14px;
+}

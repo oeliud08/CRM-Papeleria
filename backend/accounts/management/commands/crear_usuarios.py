@@ -17,7 +17,13 @@ class Command(BaseCommand):
         dueno, created = User.objects.get_or_create(username="dueno")
         if created:
             dueno.set_password("papeleria123")
-            dueno.save()
+        # El dueño necesita entrar al admin de Django, y el admin
+        # solo deja entrar a usuarios staff. Por eso dueno es staff
+        # y superusuario. Se pone siempre (no solo al crear), para
+        # que al correr el comando de nuevo también se arregle.
+        dueno.is_staff = True
+        dueno.is_superuser = True
+        dueno.save()
         Profile.objects.get_or_create(
             user=dueno, defaults={"pin": "1234", "role": "dueno"}
         )
