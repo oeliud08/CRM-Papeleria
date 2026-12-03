@@ -27,10 +27,6 @@ const Ventas = () => {
     }
   };
 
-  const removeTicket = (id) => {
-    setTicket(ticket.filter((item) => item.id !== id));
-  };
-
   const handleCobrar = () => {
     console.log("Cobrar", { ticket, paymentMethod, received });
   };
@@ -42,28 +38,36 @@ const Ventas = () => {
 
   return (
     <div className="ventas-page">
-      <div className="ventas-grid">
-        <ProductGrid products={products} onAddToCart={addToTicket} />
+      <div className="ventas-header">
+        <h1>Ventas</h1>
+        <p className="ventas-subtitle">Punto de venta — cobra rápido, sin errores</p>
       </div>
 
-      <div className="ventas-ticket">
-        <TicketPanel ticket={ticket} onRemove={removeTicket} />
-        <PaymentMethods method={paymentMethod} onSelect={setPaymentMethod} />
-        <ChangeCalculator
-          total={total}
-          received={received}
-          onReceivedChange={setReceived}
-        />
-        <button
-          className="cobrar-button"
-          disabled={ticket.length === 0}
-          onClick={handleCobrar}
-        >
-          Cobrar ${total}
-        </button>
-        <button className="cancelar-button" onClick={handleCancelar}>
-          Cancelar venta
-        </button>
+      <div className="ventas-content">
+        <div className="ventas-grid">
+          <ProductGrid products={products} onAddToCart={addToTicket} />
+        </div>
+
+        <div className="ventas-ticket">
+          <TicketPanel ticket={ticket} />
+          <PaymentMethods method={paymentMethod} onSelect={setPaymentMethod} />
+          <ChangeCalculator
+            total={total}
+            received={received}
+            onReceivedChange={setReceived}
+          />
+          <button
+            className="cobrar-button"
+            disabled={ticket.length === 0}
+            onClick={handleCobrar}
+          >
+            Cobrar • ${total.toFixed(2)}
+          </button>
+          <button className="cancelar-button" onClick={handleCancelar}>
+            Cancelar venta
+          </button>
+          <p className="ventas-note">El stock baja solo al cobrar.</p>
+        </div>
       </div>
     </div>
   );
