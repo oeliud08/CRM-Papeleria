@@ -1,0 +1,11 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("customers/", views.customer_list, name="customer-list"),
+    path("sales/", views.sale_list, name="sale-list"),
+    path("sales/create/", views.create_sale, name="sale-create"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("reports/", views.reports, name="reports"),
+]
