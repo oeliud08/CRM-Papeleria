@@ -1,10 +1,11 @@
 const SalesChart = ({ data }) => {
-  const maxSales = Math.max(...data.map((d) => d.sales))
+  const maxSales = Math.max(...data.map((d) => d.sales), 1)
+  const total = data.reduce((sum, d) => sum + d.sales, 0)
 
   return (
     <div className="sales-chart">
       <h3>Ventas de la semana</h3>
-      <p className="chart-total">Total: $9,480 MXN</p>
+      <p className="chart-total">Total: ${total.toLocaleString("es-MX")} MXN</p>
       <div className="chart-bars">
         {data.map((d) => (
           <div key={d.day} className="chart-column">
