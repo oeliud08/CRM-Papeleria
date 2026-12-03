@@ -10,7 +10,7 @@ function App() {
     <Layout active={active} onSelect={setActive}>
 
       {active === "Ventas" && <Ventas />}
-      {active === "Panel" && <h1>{active === 'Panel' && <Panel/>}</h1>}
+      {active === "Panel" && <Panel onNewSale={() => setActive("Ventas")} />}
       {active === "Inventario" && <h1>Inventario (próximamente)</h1>}
       {active === "Clientes" && <h1>Clientes (próximamente)</h1>}
       {active === "Reportes" && <h1>Reportes (próximamente)</h1>}
