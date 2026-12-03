@@ -1,16 +1,24 @@
 import { useState } from "react";
+import { login as apiLogin } from "../services/api";
 import './login.css'
 
-const Login = () => {
-  const [user, setUser] = useState("manager");
+const Login = ({ onLogin }) => {
+  const [user, setUser] = useState("dueno");
   const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
 
   const handlePinChange = (e) => {
     const inputPin = e.target.value.replace(/\D/g, "").slice(0, 4); // Remove non-numeric characters and limit to 4 digits
     setPin(inputPin);
   };
-  const handleLogin = () => {
-    console.log("Entrar con usuario:", user, "y PIN:", pin);
+  const handleLogin = async () => {
+    setError("");
+    try {
+      const result = await apiLogin(user, pin);
+      onLogin(result);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -49,6 +57,8 @@ const Login = () => {
           value={pin}
           onChange={handlePinChange}
         />
+
+        {error && <p className="login-error">{error}</p>}
 
         <button
           className="login-button"
