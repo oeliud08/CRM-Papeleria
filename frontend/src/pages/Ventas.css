@@ -1,0 +1,66 @@
+.ventas-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ventas-header h1 {
+  margin: 0;
+  color: #1C2638;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.ventas-subtitle {
+  margin: 4px 0 0;
+  color: #707A8F;
+  font-size: 14px;
+}
+
+.ventas-content {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.ventas-grid {
+  flex: 1;
+}
+
+.ventas-ticket {
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ventas-note {
+  margin: 0;
+  color: #707A8F;
+  font-size: 12px;
+}
+
+.cobrar-button {
+  background-color: #F29E0D;
+  color: #1C2638;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cobrar-button:disabled {
+  background-color: #B9C0CC;
+  cursor: not-allowed;
+}
+
+.cancelar-button {
+  background: none;
+  border: 1px solid #E6E3DB;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  color: #D92929;
+}

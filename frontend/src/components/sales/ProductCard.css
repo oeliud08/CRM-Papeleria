@@ -1,0 +1,39 @@
+.product-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E3DB;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-card h3 {
+  margin: 0;
+  color: #1C2638;
+  font-size: 16px;
+}
+
+.product-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.product-price {
+  margin: 0;
+  color: #0A8C80;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.add-button {
+  background-color: #EBF7F5;
+  color: #0A8C80;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: bold;
+}
