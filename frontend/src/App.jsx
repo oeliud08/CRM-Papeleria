@@ -2,6 +2,9 @@ import { useState } from 'react'
 import Layout from './components/layout/Layout'
 import Ventas from './pages/Ventas'
 import Panel from './pages/Panel'
+import Inventario from './pages/Inventario'
+import Clientes from './pages/Clientes'
+import Reportes from './pages/Reportes'
 
 function App() {
   const [active, setActive] = useState("Ventas")
@@ -11,9 +14,9 @@ function App() {
 
       {active === "Ventas" && <Ventas />}
       {active === "Panel" && <Panel onNewSale={() => setActive("Ventas")} />}
-      {active === "Inventario" && <h1>Inventario (próximamente)</h1>}
-      {active === "Clientes" && <h1>Clientes (próximamente)</h1>}
-      {active === "Reportes" && <h1>Reportes (próximamente)</h1>}
+      {active === "Inventario" && <Inventario />}
+      {active === "Clientes" && <Clientes />}
+      {active === "Reportes" && <Reportes />}
     </Layout>
   )
 }
