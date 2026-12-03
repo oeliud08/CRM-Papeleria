@@ -14,7 +14,7 @@ const ProductGrid = ({ products, onAddToCart }) => {
       <input
         className="search-input"
         type="text"
-        placeholder="Buscar producto..."
+        placeholder="Buscar o escanear código de barras…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
