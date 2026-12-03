@@ -2,10 +2,11 @@ import React from 'react'
 import {useState} from 'react'
 import './sidebar.css'
 
-const menuItems = ['Ventas', 'Panel', 'Inventario', 'Clientes', 'Reportes']
+const allMenuItems = ['Ventas', 'Panel', 'Inventario', 'Clientes', 'Reportes']
 
-const Sidebar = ({active, onSelect}) => {
+const Sidebar = ({active, onSelect, role, onLogout}) => {
     const [nombreNegocio, setNombreNegocio] = useState('Papelería')
+    const menuItems = role === 'empleado' ? ['Ventas'] : allMenuItems
     
   return (
     <aside className="sidebar">
@@ -31,8 +32,11 @@ const Sidebar = ({active, onSelect}) => {
 
         <div className="sidebar-user">
           <span>Mi {nombreNegocio}</span>
-          <span>Dueño • Administrador</span>
+          <span>{role === 'empleado' ? 'Empleado • Ventas' : 'Dueño • Administrador'}</span>
         </div>
+        <button className="logout-button" onClick={onLogout}>
+          Salir
+        </button>
     </aside>
   )
 }
