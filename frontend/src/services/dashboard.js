@@ -1,31 +1,32 @@
 export const kpis = [
-  { id: 1, label: "Ventas hoy", value: "$1,240", change: "+12%" },
-  { id: 2, label: "Productos vendidos", value: "86", change: "+8%" },
-  { id: 3, label: "Ticket promedio", value: "$42", change: "+3%" },
-  { id: 4, label: "Productos con poco stock", value: "5", change: "-2" },
+  { id: 1, label: "VENTAS HOY", value: "$1,845", subtext: "12 ventas" },
+  { id: 2, label: "DINERO EN CAJA", value: "$2,310", subtext: "Efectivo + tarjeta" },
+  { id: 3, label: "TICKET PROMEDIO", value: "$154", subtext: "Por venta" },
+  { id: 4, label: "STOCK BAJO", value: "6 productos", subtext: "¡Reponer pronto!", alert: true },
 ]
 
 export const weeklySales = [
-  { day: "Lun", sales: 320 },
-  { day: "Mar", sales: 450 },
-  { day: "Mié", sales: 280 },
-  { day: "Jue", sales: 510 },
-  { day: "Vie", sales: 680 },
-  { day: "Sáb", sales: 920 },
-  { day: "Dom", sales: 410 },
+  { day: "Lun", sales: 900 },
+  { day: "Mar", sales: 1200 },
+  { day: "Mié", sales: 1050 },
+  { day: "Jue", sales: 1400 },
+  { day: "Vie", sales: 1680 },
+  { day: "Sáb", sales: 1950 },
+  { day: "Dom", sales: 1300 },
 ]
 
 export const topProducts = [
-  { id: 5, name: "Copias B/N", sold: 340, total: 340 },
-  { id: 6, name: "Copias a color", sold: 120, total: 360 },
-  { id: 1, name: "Cuaderno prof. 100 h.", sold: 45, total: 1080 },
-  { id: 7, name: "Pluma azul", sold: 38, total: 304 },
+  { id: 5, name: "Copias B/N", soldText: "340 vendidas", total: 340 },
+  { id: 1, name: "Cuaderno profesional 100 hojas", soldText: "48 vendidos", total: 1152 },
+  { id: 7, name: "Pluma azul punto fino", soldText: "62 vendidos", total: 620 },
+  { id: 8, name: "Colores de madera 24 pzas", soldText: "21 vendidos", total: 1050 },
 ]
 
 export const lowStock = [
-  { id: 2, name: "Mochila escolar", stock: 2 },
-  { id: 8, name: "Colores 12 piezas", stock: 3 },
-  { id: 3, name: "Pegamento en barra", stock: 5 },
+  { id: 1, name: "Cuaderno profesional 100 hojas", category: "Cuadernos", stock: 3, price: 24 },
+  { id: 7, name: "Pluma azul punto fino", category: "Escritura", stock: 5, price: 10 },
+  { id: 8, name: "Colores de madera 24 pzas", category: "Arte", stock: 2, price: 50 },
+  { id: 4, name: "Mochila escolar azul", category: "Mochilas", stock: 4, price: 250 },
 ]
 
 export default { kpis, weeklySales, topProducts, lowStock }
