@@ -1,5 +1,24 @@
 .ventas-page {
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ventas-header h1 {
+  margin: 0;
+  color: #1C2638;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.ventas-subtitle {
+  margin: 4px 0 0;
+  color: #707A8F;
+  font-size: 14px;
+}
+
+.ventas-content {
+  display: flex;
   gap: 24px;
   align-items: flex-start;
 }
@@ -15,9 +34,15 @@
   gap: 16px;
 }
 
+.ventas-note {
+  margin: 0;
+  color: #707A8F;
+  font-size: 12px;
+}
+
 .cobrar-button {
   background-color: #F29E0D;
-  color: #FFFFFF;
+  color: #1C2638;
   border: none;
   border-radius: 8px;
   padding: 14px;
