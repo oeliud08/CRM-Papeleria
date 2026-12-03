@@ -4,13 +4,13 @@ const SalesChart = ({ data }) => {
   return (
     <div className="sales-chart">
       <h3>Ventas de la semana</h3>
+      <p className="chart-total">Total: $9,480 MXN</p>
       <div className="chart-bars">
         {data.map((d) => (
           <div key={d.day} className="chart-column">
-            <span className="chart-value">${d.sales}</span>
             <div className="chart-bar-wrap">
               <div
-                className="chart-bar"
+                className={d.sales === maxSales ? "chart-bar max" : "chart-bar"}
                 style={{ height: `${(d.sales / maxSales) * 100}%` }}
               />
             </div>
