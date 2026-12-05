@@ -1,6 +1,6 @@
 import ProductRow from "./ProductRow";
 
-const ProductTable = ({ products, onEdit }) => {
+const ProductTable = ({ products, onEdit, onDelete }) => {
   return (
     <table className="product-table">
       <thead>
@@ -15,7 +15,7 @@ const ProductTable = ({ products, onEdit }) => {
       </thead>
       <tbody>
         {products.map((product) => (
-          <ProductRow key={product.id} product={product} onEdit={onEdit} />
+          <ProductRow key={product.id} product={product} onEdit={onEdit} onDelete={onDelete} />
         ))}
       </tbody>
     </table>

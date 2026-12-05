@@ -14,6 +14,9 @@ const ProductRow = ({ product, onEdit }) => {
         <button className="edit-button" onClick={() => onEdit(product)}>
           Editar
         </button>
+        <button className="delete-button" onClick={() => onDelete(product)}>
+          Eliminar
+        </button>
       </td>
     </tr>
   );

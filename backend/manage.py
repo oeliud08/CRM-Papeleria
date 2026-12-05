@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+
 """Utilidad de línea de comandos de Django para tareas de administración."""
 import os
 import sys

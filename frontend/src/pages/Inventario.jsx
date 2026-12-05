@@ -11,6 +11,7 @@ const Inventario = () => {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todos");
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     getProducts()
@@ -24,6 +25,20 @@ const Inventario = () => {
       product.name.toLowerCase().includes(search.toLowerCase()) &&
       (category === "Todos" || product.category === category)
   );
+  
+  const handleDelete = async (product) => {
+    if (window.confirm(`¿Estás seguro de eliminar el producto "${product.name}"?`)) {
+      return;
+    }
+    try {
+      await deleteProduct(product.id);
+      const updated = await getProducts();
+      setProducts(updated);
+      setActionError("");
+    } catch (err) {
+      setActionError(`Error al eliminar el producto: ${err.message}`);
+    }
+  };
 
   if (loading) {
     return (
@@ -55,6 +70,7 @@ const Inventario = () => {
           + Agregar producto
         </button>
       </div>
+      {actionError && <p className="error-message">{actionError}</p>}
       <SearchBar value={search} onChange={setSearch} />
       <CategoryFilter
         categories={["Todos", "Cuadernos", "Escritura", "Arte", "Mochilas", "Oficina"]}
@@ -64,6 +80,7 @@ const Inventario = () => {
       <ProductTable
         products={filtered}
         onEdit={(p) => console.log("Editar:", p.name)}
+        onDelete={handleDelete}
       />
     </div>
   );

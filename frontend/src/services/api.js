@@ -56,3 +56,16 @@ export async function setup(pins) {
     body: JSON.stringify(pins),
   });
 }
+
+export async function createProduct(product) {
+  return request('/products/', {
+    method: 'POST',
+    body: JSON.stringify(product),
+  });
+}
+
+export async function deleteProduct(id) {
+  return request('/products/' + id + '/', {
+    method: 'DELETE',
+  });
+}
