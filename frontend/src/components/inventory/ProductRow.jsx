@@ -1,4 +1,4 @@
-const ProductRow = ({ product, onEdit }) => {
+const ProductRow = ({ product, onEdit, onDelete }) => {
   return (
     <tr>
       <td>{product.name}</td>

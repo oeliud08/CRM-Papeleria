@@ -131,3 +131,34 @@
   color: #D92929;
   margin-left: 8px;
 }
+
+/* button add product */
+.add-product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: #FFFFFF;
+  border: 1px solid #E6E3DB;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.add-product-form input,
+.add-product-form select {
+  padding: 12px;
+  border: 1px solid #E6E3DB;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #1C2638;
+}
+
+.cancel-button {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E3DB;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #1C2638;
+}
