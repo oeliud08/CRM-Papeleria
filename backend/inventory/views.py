@@ -22,7 +22,39 @@ def product_to_dict(product):
         "stock": product.stock,
         "barcode": product.barcode,
     }
+def validate_product_data(body):
+    """Valida los datos de un producto.
 
+    Devuelve (datos, None) si todo está bien,
+    o (None, mensaje_de_error) si algo falla.
+    """
+    name = str(body.get("name", "")).strip()
+    category = str(body.get("category", "")).strip()
+    
+    if not name:
+        return None, "El nombre es invalido"
+    
+    if category not in ["Cuadernos", "Escritura", "Arte", "Mochilas", "Oficina"]:
+        return None, "Categoria invalida"
+    
+    try:
+        price = float(body.get("price", 0))
+        cost = float(body.get("cost", 0))
+        stock= int(body.get("stock", 0))
+    except (TypeError, ValueError):
+        return None, "El precio, costo y stock deben ser numeros"
+    
+    if price < 0 or cost < 0 or stock < 0:
+        return None, "Precio, costo o stock no pueden ser negativos o 0"
+    
+    return{
+        "name": name,
+        "category": category,
+        "price": price,
+        "cost": cost,
+        "stock": stock
+    }, None
+    
 @csrf_exempt
 def product_list(request):
     """GET /api/products/ — lista productos, con filtros opcionales.
@@ -32,7 +64,6 @@ def product_list(request):
     """
     if request.method == "GET":
         products = Product.objects.all().order_by("name")
-
         search = request.GET.get("search")
         if search:
             products = products.filter(name__icontains=search)
@@ -44,38 +75,17 @@ def product_list(request):
         return JsonResponse([product_to_dict(p) for p in products], safe=False)
     
     if request.method == "POST":
-        try:
-            body = json.loads(request.body)
-        except json.JSONDecodeError:
-            return JsonResponse({"error" : "El cuerpo no es un JSON válido"}, status=400)
-             
-        name = str(body.get("name", "")).strip()
-        category = str(body.get("category", "")).strip()
-        
-        if not name:
-            return JsonResponse({"error": "El nombre es obligatorio"}, status=400)
-
-        if category not in ["Cuadernos", "Escritura", "Arte", "Mochilas", "Oficina"]:
-            return JsonResponse({"error": "Categoría no válida"}, status=400)
-
-        try:
-            price = float(body.get("price", 0))
-            cost = float(body.get("cost", 0))
-            stock = int(body.get("stock", 0))
-        except (TypeError, ValueError):
-            return JsonResponse({"error": "Precio, costo y stock deben ser números"}, status=400)
-
-        if price < 0 or cost < 0 or stock < 0:
-            return JsonResponse({"error": "Precio, costo y stock no pueden ser negativos"}, status=400)
-
-        product = Product.objects.create(
-            name=name,
-            category=category,
-            price=price,
-            cost=cost,
-            stock=stock,
-        )
-        return JsonResponse(product_to_dict(product), status=201)
+            try:
+                body = json.loads(request.body)
+            except json.JSONDecodeError:
+                return JsonResponse({"error": "El cuerpo no es un JSON válido"})
+    
+            data, error = validate_product_data(body)
+            if error:
+                return JsonResponse({"error": error}, status=400)
+    
+            product = Product.objects.create(**data)
+            return JsonResponse(product_to_dict(product), status=201)
 
     return JsonResponse({"error": "Método no permitido"}, status=405)
 
@@ -83,6 +93,7 @@ def product_list(request):
 @csrf_exempt
 def product_detail(request, product_id):
     """GET /api/products/<id>/ — un solo producto.
+    PUT /api/products/<id>/ — actualiza el producto.
     DELETE /api/products/<id>/ — elimina el producto.
     """
     try:
@@ -92,7 +103,25 @@ def product_detail(request, product_id):
 
     if request.method == "GET":
         return JsonResponse(product_to_dict(product))
+    # Here were goint to setup PUT mehtods refactorized
+    if request.method == "PUT":
+        try:
+            body = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "El cuerpo no es un JSON válido"}, status=400)
 
+        data, error = validate_product_data(body)
+        if error:
+            return JsonResponse({"error": error}, status=400)
+
+        product.name = data["name"]
+        product.category = data["category"]
+        product.price = data["price"]
+        product.cost = data["cost"]
+        product.stock = data["stock"]
+        product.save()
+        return JsonResponse(product_to_dict(product), status=200)
+            
     if request.method == "DELETE":
         try:
             product.delete()
