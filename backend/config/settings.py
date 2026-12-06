@@ -3,6 +3,7 @@ Ajustes del proyecto CRM Papelería.
 
 Generado por Django 5.2 y adaptado para la papelería.
 """
+import os
 
 from pathlib import Path
 
@@ -11,12 +12,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # CLAVE SECRETA: solo para desarrollo. Hay que cambiarla antes de
 # exponer el proyecto a internet.
-SECRET_KEY = "django-insecure-cambiar-esta-clave-antes-de-produccion"
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-cambiar-esta-clave-antes-de-produccion")
 
 # True = modo desarrollo (páginas de error detalladas). En producción va False.
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
 
 # Aplicaciones instaladas: las de Django + las 3 del CRM.
 INSTALLED_APPS = [
