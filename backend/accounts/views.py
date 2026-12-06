@@ -1,36 +1,18 @@
 """API de login con PIN (JSON simple)."""
 
 import json
-from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from inventory.models import Product
-
 from .models import Profile
 
 
 # Catálogo inicial de la papelería, tomado del diseño de Figma; el dueño
 # puede cambiar precios y stock en el admin o en Inventario.
-PRODUCTS = [
-    {"name": "Cuaderno prof. 100 h.", "category": "Cuadernos", "price": 24, "cost": 14, "stock": 3},
-    {"name": "Pluma azul punto fino", "category": "Escritura", "price": 10, "cost": 5, "stock": 5},
-    {"name": "Colores 24 pzas", "category": "Arte", "price": 50, "cost": 28, "stock": 2},
-    {"name": "Mochila escolar", "category": "Mochilas", "price": 250, "cost": 150, "stock": 4},
-    {"name": "Lápiz HB No. 2", "category": "Escritura", "price": 6, "cost": 3, "stock": 20},
-    {"name": "Borrador blanco", "category": "Escritura", "price": 8, "cost": 4, "stock": 20},
-    {"name": "Pegamento en barra", "category": "Oficina", "price": 18, "cost": 10, "stock": 15},
-    {"name": "Regla 30 cm", "category": "Oficina", "price": 15, "cost": 8, "stock": 15},
-    {"name": "Tijeras escolares", "category": "Oficina", "price": 22, "cost": 12, "stock": 10},
-    {"name": "Marcatextos amarillo", "category": "Escritura", "price": 14, "cost": 7, "stock": 15},
-    {"name": "Folders carta (10 pzas)", "category": "Oficina", "price": 35, "cost": 20, "stock": 10},
-    {"name": "Calculadora básica", "category": "Oficina", "price": 120, "cost": 70, "stock": 8},
-    {"name": "Copias B/N", "category": "Oficina", "price": 1, "cost": 0.3, "stock": 500},
-    {"name": "Copias a color", "category": "Oficina", "price": 3, "cost": 1.2, "stock": 200},
-]
+PRODUCTS = []
 
 
 @csrf_exempt
@@ -80,7 +62,7 @@ def setup_status(request):
 
 @csrf_exempt
 def setup_view(request):
-    """POST /api/setup/ — configuración de primera vez desde la página.
+    """POST /api/setup/ — Crea al dueño y al empleado con sus PINs.
 
     Crea al dueño y al empleado con sus PINs y carga el catálogo inicial.
     Solo funciona si todavía no existe ningún usuario; si la papelería
