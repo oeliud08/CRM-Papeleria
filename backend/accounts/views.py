@@ -9,12 +9,6 @@ from django.views.decorators.csrf import csrf_exempt
 
 from .models import Profile
 
-
-# Catálogo inicial de la papelería, tomado del diseño de Figma; el dueño
-# puede cambiar precios y stock en el admin o en Inventario.
-PRODUCTS = []
-
-
 @csrf_exempt
 def login_view(request):
     """POST /api/login/ — entra con usuario + PIN de 4 dígitos.
@@ -104,15 +98,5 @@ def setup_view(request):
         empleado.set_password("papeleria123")
         empleado.save()
         Profile.objects.create(user=empleado, pin=empleado_pin, role="empleado")
-
-        if Product.objects.count() == 0:
-            for p in PRODUCTS:
-                Product.objects.create(
-                    name=p["name"],
-                    category=p["category"],
-                    price=Decimal(str(p["price"])),
-                    cost=Decimal(str(p["cost"])),
-                    stock=p["stock"],
-                )
 
     return JsonResponse({"username": "dueno", "role": "dueno"})
