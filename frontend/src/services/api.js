@@ -69,3 +69,10 @@ export async function deleteProduct(id) {
     method: 'DELETE',
   });
 }
+
+export async function updateProduct(id, product) {
+  return request('/products/' + id + '/', {
+    method: 'PUT',
+    body: JSON.stringify(product),
+  });
+}

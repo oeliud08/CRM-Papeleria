@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { getProducts, deleteProduct, createProduct } from "../services/api";
+import {
+  getProducts,
+  deleteProduct,
+  createProduct,
+  updateProduct,
+} from "../services/api";
 import SearchBar from "../components/inventory/SearchBar";
 import CategoryFilter from "../components/inventory/CategoryFilter";
 import ProductTable from "../components/inventory/ProductTable";
@@ -19,6 +24,8 @@ const Inventario = () => {
   const [formPrice, setFormPrice] = useState("");
   const [formCost, setFormCost] = useState("");
   const [formStock, setFormStock] = useState("");
+  //useState for update product
+  const [editingProduct, setEditingProduct] = useState(null);
 
   useEffect(() => {
     getProducts()
@@ -32,6 +39,25 @@ const Inventario = () => {
       product.name.toLowerCase().includes(search.toLowerCase()) &&
       (category === "Todos" || product.category === category),
   );
+
+  const resetForm = () => {
+    setFormName("");
+    setFormCategory("Cuadernos");
+    setFormPrice("");
+    setFormCost("");
+    setFormStock("");
+    setEditingProduct(null);
+  };
+
+  const handleEdit = (product) => {
+    setFormName(product.name);
+    setFormCategory(product.category);
+    setFormPrice(String(product.price));
+    setFormCost(String(product.cost));
+    setFormStock(String(product.stock));
+    setEditingProduct(product);
+    setShowForm(true);
+  };
 
   const handleDelete = async (product) => {
     if (
@@ -51,28 +77,28 @@ const Inventario = () => {
     }
   };
 
-  const handleAddProduct = async (e) => {
+  const handleSaveProduct = async (e) => {
     e.preventDefault();
+    const data = {
+      name: formName,
+      category: formCategory,
+      price: parseFloat(formPrice),
+      cost: parseFloat(formCost),
+      stock: parseInt(formStock, 10),
+    };
     try {
-      await createProduct({
-        name: formName,
-        category: formCategory,
-        price: parseFloat(formPrice),
-        cost: parseFloat(formCost),
-        stock: parseInt(formStock, 10),
-      });
-      // Reset form fields
+      if (editingProduct) {
+        await updateProduct(editingProduct.id, data);
+      } else {
+        await createProduct(data);
+      }
       const updated = await getProducts();
       setProducts(updated);
       setActionError("");
-      setFormName("");
-      setFormCategory("Cuadernos");
-      setFormPrice("");
-      setFormCost("");
-      setFormStock("");
+      resetForm();
       setShowForm(false);
     } catch (err) {
-      setActionError(`Error al agregar el producto: ${err.message}`);
+      setActionError(`Error al guardar el producto: ${err.message}`);
     }
   };
 
@@ -99,16 +125,19 @@ const Inventario = () => {
           <h1>Inventario</h1>
           <p>Controla precios, costos y existencias</p>
         </div>
-        
+
         <button
           className="add-product-button"
-          onClick={() => setShowForm(true)}
+          onClick={() => {
+            resetForm();
+            setShowForm(true);
+          }}
         >
           + Agregar producto
         </button>
       </div>
       {showForm && (
-        <form className="add-product-form" onSubmit={handleAddProduct}>
+        <form className="add-product-form" onSubmit={handleSaveProduct}>
           <input
             type="text"
             placeholder="Nombre del producto"
@@ -154,12 +183,15 @@ const Inventario = () => {
             required
           />
           <button type="submit" className="add-product-button">
-            Guardar
+            {editingProduct ? "Guardar cambios" : "Guardar"}
           </button>
           <button
             type="button"
             className="cancel-button"
-            onClick={() => setShowForm(false)}
+            onClick={() => {
+              resetForm();
+              setShowForm(false);
+            }}
           >
             Cancelar
           </button>
@@ -181,7 +213,7 @@ const Inventario = () => {
       />
       <ProductTable
         products={filtered}
-        onEdit={(p) => console.log("Editar:", p.name)}
+        onEdit={handleEdit}
         onDelete={handleDelete}
       />
     </div>
