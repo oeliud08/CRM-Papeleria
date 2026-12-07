@@ -123,3 +123,10 @@ export async function hacerCorte(contado) {
     body: JSON.stringify({ contado }),
   });
 }
+
+export async function createCustomer(customer) {
+  return request('/customers/', {
+    method: 'POST',
+    body: JSON.stringify(customer),
+  });
+}

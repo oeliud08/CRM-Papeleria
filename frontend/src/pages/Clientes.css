@@ -129,3 +129,64 @@
   color: #D92929;
   font-size: 14px;
 }
+
+.clientes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.new-sale-button {
+  background-color: #0a8c80;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.client-form {
+  background-color: #ffffff;
+  border: 1px solid #e6e3db;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.client-form input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 12px;
+  border: 1px solid #e6e3db;
+  border-radius: 10px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.client-form button[type="button"] {
+  background: none;
+  border: none;
+  color: #707a8f;
+  cursor: pointer;
+}
+
+.fiado-badge.none {
+  background-color: #e8f7ed;
+  color: #148c54;
+}
+
+.fiado-badge.debt {
+  background-color: #fff5e0;
+  color: #9a6a00;
+}
+
+.view-button {
+  background-color: #faf7f2;
+}

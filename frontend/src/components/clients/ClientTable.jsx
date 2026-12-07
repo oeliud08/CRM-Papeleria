@@ -1,4 +1,5 @@
 import FiadoBadge from "./FiadoBadge";
+import "../../pages/Clientes.css";
 
 const ClientTable = ({ clients, onCollect, onView }) => {
   return (
@@ -6,8 +7,8 @@ const ClientTable = ({ clients, onCollect, onView }) => {
       <thead>
         <tr>
           <th>CLIENTE</th>
+          <th>TELÉFONO</th>
           <th>ÚLTIMA COMPRA</th>
-          <th>TOTAL COMPRAS</th>
           <th>FIADO</th>
           <th></th>
         </tr>
@@ -16,18 +17,21 @@ const ClientTable = ({ clients, onCollect, onView }) => {
         {clients.map((client) => (
           <tr key={client.id}>
             <td>{client.name}</td>
+            <td>{client.phone || "—"}</td>
             <td>{client.lastPurchase}</td>
-            <td>${client.total.toLocaleString("es-MX")}</td>
             <td>
               <FiadoBadge fiado={client.fiado} />
             </td>
             <td>
-              <button className="collect-button" onClick={() => onCollect(client)}>
-                Cobrar
-              </button>
-              <button className="view-button" onClick={() => onView(client)}>
-                Ver
-              </button>
+              {(client.fiado || 0) > 0 ? (
+                <button className="collect-button" onClick={() => onCollect(client)}>
+                  Cobrar
+                </button>
+              ) : (
+                <button className="view-button" onClick={() => onView(client)}>
+                  Ver
+                </button>
+              )}
             </td>
           </tr>
         ))}
