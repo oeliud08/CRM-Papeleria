@@ -1,0 +1,55 @@
+.account-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 38, 56, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.account-modal-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.account-modal-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.account-modal-tab {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e6e3db;
+  background: #faf7f2;
+  cursor: pointer;
+}
+
+.account-modal-tab.activo {
+  background: #ebf7f5;
+  border-color: #0a8c80;
+  color: #086b63;
+  font-weight: 600;
+}
+
+.account-modal-label {
+  display: block;
+  font-size: 13px;
+  margin: 12px 0 4px;
+  color: #707a8f;
+}
+
+.account-modal-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e6e3db;
+  box-sizing: border-box;
+}

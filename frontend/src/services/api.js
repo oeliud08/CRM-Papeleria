@@ -2,6 +2,7 @@ const API_BASE = '/api';
 
 async function request(path, options = {}) {
   const res = await fetch(API_BASE + path, {
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
@@ -30,7 +31,7 @@ export async function createSale({ items, payment_method, received, customer_id,
 export async function login(username, pin) {
   return request('/login/', {
     method: 'POST',
-    body: JSON.stringify({ username, pin }),
+    body: JSON.stringify({ role: username, pin }),
   });
 }
 
@@ -74,5 +75,29 @@ export async function updateProduct(id, product) {
   return request('/products/' + id + '/', {
     method: 'PUT',
     body: JSON.stringify(product),
+  });
+}
+
+export async function getAccountMe() {
+  return request('/account/me/');
+}
+
+export async function accountRegister(data) {
+  return request('/account/register/', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function accountLogin(email, password) {
+  return request('/account/login/', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function accountLogout() {
+  return request('/account/logout/', {
+    method: 'POST',
   });
 }
