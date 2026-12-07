@@ -46,6 +46,10 @@ const Ventas = ({ user }) => {
     }
   };
 
+  const removeFromTicket = (productId) => {
+    setTicket(ticket.filter((item) => item.id !== productId));
+  };
+
   const handleCobrar = async () => {
     setError("");
     setSending(true);
@@ -79,7 +83,9 @@ const Ventas = ({ user }) => {
     <div className="ventas-page">
       <div className="ventas-header">
         <h1>Ventas</h1>
-        <p className="ventas-subtitle">Punto de venta — cobra rápido, sin errores</p>
+        <p className="ventas-subtitle">
+          Punto de venta — cobra rápido, sin errores
+        </p>
       </div>
 
       {error && <p className="error-message">{error}</p>}
@@ -93,8 +99,11 @@ const Ventas = ({ user }) => {
           </div>
 
           <div className="ventas-ticket">
-            <TicketPanel ticket={ticket} />
-            <PaymentMethods method={paymentMethod} onSelect={setPaymentMethod} />
+            <TicketPanel ticket={ticket} onRemove={removeFromTicket}/>
+            <PaymentMethods
+              method={paymentMethod}
+              onSelect={setPaymentMethod}
+            />
             <ChangeCalculator
               total={total}
               received={received}

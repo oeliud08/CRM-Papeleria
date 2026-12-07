@@ -1,11 +1,17 @@
 import { useState, useEffect } from "react";
-import { getDashboard, getProducts, getSales } from "../services/api";
+import {
+  getDashboard,
+  getProducts,
+  getSales,
+  getCajaHoy,
+} from "../services/api";
 import KpiCard from "../components/dashboard/KpiCard";
 import "./Panel.css";
 import SalesChart from "../components/dashboard/SalesChart";
 import TopProducts from "../components/dashboard/TopProducts";
 import LowStockTable from "../components/dashboard/LowStockTable";
 import SalesHistory from "../components/dashboard/SalesHistory";
+import CajaModal from "../components/dashboard/CajaModal";
 
 const DAY_NAMES = {
   Mon: "Lun",
@@ -17,24 +23,48 @@ const DAY_NAMES = {
   Sun: "Dom",
 };
 
-const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DAYS = [
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+];
+const MONTHS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 
 const money = (n) => `$${Number(n).toLocaleString("es-MX")}`;
 
-const Panel = ({ onNewSale }) => {
+const Panel = ({ onNewSale, user }) => {
   const [dashboard, setDashboard] = useState(null);
   const [products, setProducts] = useState([]);
-  const [sales, setSales] = useState([]); 
+  const [sales, setSales] = useState([]);
+  const [caja, setCaja] = useState(null);
+  const [showCaja, setShowCaja] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([getDashboard(), getProducts(), getSales()])
-      .then(([dash, prods, salesData]) => {
+    Promise.all([getDashboard(), getProducts(), getSales(), getCajaHoy()])
+      .then(([dash, prods, salesData, cajaData]) => {
         setDashboard(dash);
         setProducts(prods);
         setSales(salesData);
+        setCaja(cajaData);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -51,16 +81,40 @@ const Panel = ({ onNewSale }) => {
   if (error || !dashboard) {
     return (
       <div className="panel-page">
-        <p className="error-message">{error || "No se pudo cargar el panel."}</p>
+        <p className="error-message">
+          {error || "No se pudo cargar el panel."}
+        </p>
       </div>
     );
   }
 
   const kpis = [
-    { id: 1, label: "VENTAS HOY", value: money(dashboard.ventas_hoy.total), subtext: `${dashboard.ventas_hoy.count} ventas` },
-    { id: 2, label: "DINERO EN CAJA", value: money(dashboard.dinero_en_caja), subtext: "Efectivo + tarjeta" },
-    { id: 3, label: "TICKET PROMEDIO", value: money(dashboard.ticket_promedio), subtext: "Por venta" },
-    { id: 4, label: "STOCK BAJO", value: `${dashboard.stock_bajo.length} productos`, subtext: "¡Reponer pronto!", alert: true },
+    {
+      id: 1,
+      label: "VENTAS HOY",
+      value: money(dashboard.ventas_hoy.total),
+      subtext: `${dashboard.ventas_hoy.count} ventas`,
+    },
+    {
+      id: 2,
+      label: "DINERO EN CAJA",
+      value: money(dashboard.dinero_en_caja),
+      subtext: "Fondo + efectivo",
+      onEdit: user?.role === "dueno" ? () => setShowCaja(true) : null,
+    },
+    {
+      id: 3,
+      label: "TICKET PROMEDIO",
+      value: money(dashboard.ticket_promedio),
+      subtext: "Por venta",
+    },
+    {
+      id: 4,
+      label: "STOCK BAJO",
+      value: `${dashboard.stock_bajo.length} productos`,
+      subtext: "¡Reponer pronto!",
+      alert: true,
+    },
   ];
 
   const weeklySales = dashboard.ventas_semana.map((d) => ({
@@ -100,6 +154,7 @@ const Panel = ({ onNewSale }) => {
             value={kpi.value}
             subtext={kpi.subtext}
             alert={kpi.alert}
+            onEdit={kpi.onEdit}
           />
         ))}
       </div>
@@ -109,6 +164,18 @@ const Panel = ({ onNewSale }) => {
       </div>
       <LowStockTable products={dashboard.stock_bajo} />
       <SalesHistory sales={sales} />
+      {showCaja && caja && (
+        <CajaModal
+          caja={caja}
+          onClose={() => setShowCaja(false)}
+          onUpdated={(nuevaCaja) => {
+            setCaja(nuevaCaja);
+            getDashboard()
+              .then(setDashboard)
+              .catch(() => {});
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -71,7 +71,7 @@ function App() {
     <Layout active={page} onSelect={setActive} role={user.role} onLogout={handleLogout}>
 
       {page === "Ventas" && <Ventas user={user} />}
-      {page === "Panel" && <Panel onNewSale={() => setActive("Ventas")} />}
+      {page === "Panel" && <Panel onNewSale={() => setActive("Ventas")} user={user} />}
       {page === "Inventario" && <Inventario />}
       {page === "Clientes" && <Clientes />}
       {page === "Reportes" && <Reportes />}

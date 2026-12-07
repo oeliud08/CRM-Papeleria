@@ -1,6 +1,6 @@
 import './TicketPanel.css';
 
-const TicketPanel = ({ ticket }) => {
+const TicketPanel = ({ ticket, onRemove }) => {
   const total = ticket.reduce(
     (sum, item) => sum + item.price * item.qty, 0);
 
@@ -17,6 +17,14 @@ const TicketPanel = ({ ticket }) => {
             <li key={item.id} className="ticket-item">
               <span>{item.name} ×{item.qty}</span>
               <span>${item.price * item.qty}</span>
+              <button
+                type="button"
+                className="ticket-remove"
+                onClick={() => onRemove(item.id)}
+                title="Quitar producto"
+              >
+                ×
+              </button>
             </li>
           ))}
         </ul>

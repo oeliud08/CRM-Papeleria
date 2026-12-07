@@ -105,3 +105,21 @@ export async function accountLogout() {
 export async function getSales(){
   return request('/sales/');
 }
+
+export async function getCajaHoy() {
+  return request('/caja/hoy/');
+}
+
+export async function setFondo(fondo_inicial) {
+  return request('/caja/fondo/', {
+    method: 'POST',
+    body: JSON.stringify({ fondo_inicial }),
+  });
+}
+
+export async function hacerCorte(contado) {
+  return request('/caja/corte/', {
+    method: 'POST',
+    body: JSON.stringify({ contado }),
+  });
+}
