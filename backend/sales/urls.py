@@ -8,4 +8,7 @@ urlpatterns = [
     path("sales/create/", views.create_sale, name="sale-create"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("reports/", views.reports, name="reports"),
+    path("caja/hoy/", views.caja_hoy, name="caja-hoy"),
+    path("caja/fondo/", views.set_fondo, name="caja-fondo"),
+    path("caja/corte/", views.hacer_corte, name="caja-corte"),
 ]

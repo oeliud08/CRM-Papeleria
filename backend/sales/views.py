@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from accounts.views import require_account
 from inventory.models import Product
-
+from .models import CajaDia, Customer, Sale, SaleItem
 from .models import Customer, Sale, SaleItem
 
 
@@ -213,6 +213,11 @@ def dashboard(request):
     ventas_hoy = Sale.objects.filter(papeleria=request.user.papeleria, created_at__date=today)
     total_hoy = sum(float(s.total) for s in ventas_hoy)
     count_hoy = ventas_hoy.count()
+    efectivo_hoy = sum(float(s.total) for s in ventas_hoy.filter(payment_method="efectivo"))
+    caja, _ = CajaDia.objects.get_or_create(
+        papeleria=request.user.papeleria, fecha=today, defaults={"fondo_inicial": 0}
+    )
+    dinero_en_caja = round(float(caja.fondo_inicial) + efectivo_hoy, 2)
     ticket = round(total_hoy / count_hoy, 2) if count_hoy else 0
 
     stock_bajo = [
@@ -251,7 +256,7 @@ def dashboard(request):
     return JsonResponse(
         {
             "ventas_hoy": {"total": total_hoy, "count": count_hoy},
-            "dinero_en_caja": total_hoy,
+            "dinero_en_caja": dinero_en_caja,
             "ticket_promedio": ticket,
             "stock_bajo": stock_bajo,
             "ventas_semana": ventas_semana,
@@ -305,3 +310,86 @@ def reports(request):
             ],
         }
     )
+
+def _caja_hoy_data(request):
+    today = timezone.now().date()
+    papeleria = request.user.papeleria
+    caja, _ = CajaDia.objects.get_or_create(
+        papeleria=papeleria, fecha=today, defaults={"fondo_inicial": 0}
+    )
+    ventas_hoy = Sale.objects.filter(papeleria=papeleria, created_at__date=today)
+    efectivo = sum(float(s.total) for s in ventas_hoy.filter(payment_method="efectivo"))
+    tarjeta = sum(float(s.total) for s in ventas_hoy.filter(payment_method="tarjeta"))
+    transferencia = sum(float(s.total) for s in ventas_hoy.filter(payment_method="transferencia"))
+    esperado = round(float(caja.fondo_inicial) + efectivo, 2)
+    diferencia = None
+    if caja.cerrado and caja.contado is not None:
+        diferencia = round(float(caja.contado) - esperado, 2)
+    return {
+        "fecha": str(today),
+        "fondo_inicial": float(caja.fondo_inicial),
+        "ventas_efectivo": round(efectivo, 2),
+        "ventas_tarjeta": round(tarjeta, 2),
+        "ventas_transferencia": round(transferencia, 2),
+        "esperado": esperado,
+        "contado": float(caja.contado) if caja.contado is not None else None,
+        "diferencia": diferencia,
+        "cerrado": caja.cerrado,
+    }
+
+
+@require_account
+def caja_hoy(request):
+    """GET /api/caja/hoy/ — fondo, ventas por método y esperado del día."""
+    if request.method != "GET":
+        return JsonResponse({"error": "Método no permitido"}, status=405)
+    return JsonResponse(_caja_hoy_data(request))
+
+
+@csrf_exempt
+@require_account
+def set_fondo(request):
+    """POST /api/caja/fondo/ {fondo_inicial} — pone el fondo del día."""
+    if request.method != "POST":
+        return JsonResponse({"error": "Método no permitido"}, status=405)
+    body = json.loads(request.body)
+    try:
+        fondo = Decimal(str(body.get("fondo_inicial", 0)))
+    except Exception:
+        return JsonResponse({"error": "Fondo no válido"}, status=400)
+    if fondo < 0:
+        return JsonResponse({"error": "El fondo no puede ser negativo"}, status=400)
+    today = timezone.now().date()
+    caja, _ = CajaDia.objects.get_or_create(
+        papeleria=request.user.papeleria, fecha=today, defaults={"fondo_inicial": 0}
+    )
+    if caja.cerrado:
+        return JsonResponse({"error": "La caja ya está cerrada"}, status=400)
+    caja.fondo_inicial = fondo
+    caja.save()
+    return JsonResponse(_caja_hoy_data(request))
+
+
+@csrf_exempt
+@require_account
+def hacer_corte(request):
+    """POST /api/caja/corte/ {contado} — cierra la caja del día."""
+    if request.method != "POST":
+        return JsonResponse({"error": "Método no permitido"}, status=405)
+    body = json.loads(request.body)
+    try:
+        contado = Decimal(str(body.get("contado")))
+    except Exception:
+        return JsonResponse({"error": "Cantidad contada no válida"}, status=400)
+    if contado < 0:
+        return JsonResponse({"error": "La cantidad no puede ser negativa"}, status=400)
+    today = timezone.now().date()
+    caja, _ = CajaDia.objects.get_or_create(
+        papeleria=request.user.papeleria, fecha=today, defaults={"fondo_inicial": 0}
+    )
+    if caja.cerrado:
+        return JsonResponse({"error": "La caja ya está cerrada"}, status=400)
+    caja.contado = contado
+    caja.cerrado = True
+    caja.save()
+    return JsonResponse(_caja_hoy_data(request))

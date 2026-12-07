@@ -67,3 +67,22 @@ class SaleItem(models.Model):
 
     def __str__(self):
         return f"{self.product.name} x{self.quantity}"
+
+class CajaDia(models.Model):
+    """Fondo inicial y corte de caja de un día, por papelería."""
+
+    papeleria = models.ForeignKey(
+        "accounts.Papeleria", on_delete=models.CASCADE,
+        related_name="caja_dias"
+    )
+    fecha = models.DateField()
+    fondo_inicial = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    contado = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    cerrado = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("papeleria", "fecha")
+
+    def __str__(self):
+        return f"Caja {self.papeleria} {self.fecha}"
