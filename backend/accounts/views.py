@@ -9,39 +9,48 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import login as auth_login
 from .models import Profile, Papeleria
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from functools import wraps
+from django.contrib.auth.hashers import check_password, make_password
 
 @csrf_exempt
 def login_view(request):
-    """POST /api/login/ — entra con usuario + PIN de 4 dígitos.
+    """POST /api/login/ — entra con rol + PIN de 4 dígitos, dentro de la cuenta.
 
-    Cuerpo: {"username": "dueno", "pin": "1234"}
-    Respuesta: {"username": "dueno", "role": "dueno"}
-    Si algo está mal: {"error": "..."} con status 400.
+    Cuerpo: {"role": "dueno", "pin": "1234"} (también acepta "username" por compatibilidad)
+    Requiere tener sesión de cuenta primero. El PIN se verifica con hash.
     """
     if request.method != "POST":
         return JsonResponse({"error": "Método no permitido"}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Necesitas iniciar sesión"}, status=401)
 
     try:
         body = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "El cuerpo no es JSON válido"}, status=400)
 
-    username = str(body.get("username", "")).strip()
+    role = str(body.get("role") or body.get("username", "")).strip()
     pin = str(body.get("pin", "")).strip()
 
-    if not username or not pin:
-        return JsonResponse({"error": "Faltan usuario o PIN"}, status=400)
+    if role not in ("dueno", "empleado") or len(pin) != 4 or not pin.isdigit():
+        return JsonResponse({"error": "Rol o PIN no válido"}, status=400)
 
-    try:
-        user = User.objects.get(username=username)
-    except User.DoesNotExist:
+    papeleria = getattr(request.user, "papeleria", None)
+    if papeleria is None:
+        return JsonResponse({"error": "Tu cuenta no tiene papelería"}, status=400)
+
+    profile = Profile.objects.filter(papeleria=papeleria, role=role).first()
+    if profile is None:
         return JsonResponse({"error": "Usuario no encontrado"}, status=400)
 
-    profile = getattr(user, "profile", None)
-    if not profile or profile.pin != pin:
+    if profile.pin == pin:
+        profile.pin = make_password(pin)
+        profile.save()
+    elif not check_password(pin, profile.pin):
         return JsonResponse({"error": "PIN incorrecto"}, status=400)
 
-    return JsonResponse({"username": user.username, "role": profile.role})
+    return JsonResponse({"username": profile.user.username, "role": profile.role})
 
 
 def setup_status(request):
@@ -148,8 +157,9 @@ def account_register(request):
             username=f"empleado_{papeleria.id}", password="papeleria123"
         )
         Profile.objects.create(
-            user=empleado, pin=empleado_pin, role="empleado", papeleria=papeleria
-        )
+            user=empleado, pin=make_password(empleado_pin), role="empleado", papeleria=papeleria
+            )
+
 
     auth_login(request, owner)
     return JsonResponse({"email": owner.email, "papeleria": papeleria.name})
@@ -205,3 +215,12 @@ def account_me(request):
         "email": request.user.email,
         "papeleria": papeleria.name if papeleria else None,
     })
+
+def require_account(view_func):
+    """Solo deja pasar si hay una cuenta logueada, si no 401."""
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Necesitas iniciar sesión"}, status=401)
+        return view_func(request, *args, **kwargs)
+    return _wrapped

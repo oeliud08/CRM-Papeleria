@@ -37,7 +37,7 @@ class Profile(models.Model):
     Papeleria, on_delete=models.CASCADE,
     null=True, blank=True, related_name="profiles"
     )
-    pin = models.CharField(max_length=4)
+    pin = models.CharField(max_length=128)
     role = models.CharField(max_length=20, choices=ROLES, default="empleado")
 
     def __str__(self):

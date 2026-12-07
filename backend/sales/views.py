@@ -14,7 +14,7 @@ from django.db.models import Sum
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-
+from accounts.views import require_account
 from inventory.models import Product
 
 from .models import Customer, Sale, SaleItem
@@ -62,12 +62,13 @@ def customer_to_dict(customer):
 
 
 @csrf_exempt
+@require_account
 def customer_list(request):
     """GET /api/customers/ — lista clientes.
     POST /api/customers/ — crea un cliente: {"name": "...", "phone": "..."}.
     """
     if request.method == "GET":
-        customers = Customer.objects.all().order_by("name")
+        customers = Customer.objects.filter(papeleria=request.user.papeleria).order_by("name")
         return JsonResponse(
             [customer_to_dict(c) for c in customers], safe=False
         )
@@ -82,22 +83,25 @@ def customer_list(request):
         if not body.get("name"):
             return JsonResponse({"error": "Falta el nombre"}, status=400)
         customer = Customer.objects.create(
-            name=body["name"], phone=body.get("phone", "")
-        )
+            name=body["name"], phone=body.get("phone", ""),
+            papeleria=request.user.papeleria
+            )
+        
         return JsonResponse(customer_to_dict(customer), status=201)
 
     return JsonResponse({"error": "Método no permitido"}, status=405)
 
-
+@require_account
 def sale_list(request):
     """GET /api/sales/ — historial de ventas, de la más reciente a la más vieja."""
     if request.method != "GET":
         return JsonResponse({"error": "Método no permitido"}, status=405)
-    sales = Sale.objects.all().order_by("-created_at")
+    sales = Sale.objects.filter(papeleria=request.user.papeleria).order_by("-created_at")
     return JsonResponse([sale_to_dict(s) for s in sales], safe=False)
 
 
 @csrf_exempt
+@require_account
 def create_sale(request):
     """POST /api/sales/create/ — cobra una venta y baja el stock.
 
@@ -139,7 +143,7 @@ def create_sale(request):
     for item in items:
         product_id = item.get("product_id")
         try:
-            product = Product.objects.get(id=product_id)
+            product = Product.objects.get(id=product_id, papeleria=request.user.papeleria)  
         except Product.DoesNotExist:
             return JsonResponse(
                 {"error": f"Producto {product_id} no encontrado"}, status=404
@@ -165,7 +169,7 @@ def create_sale(request):
     with transaction.atomic():
         customer = None
         if customer_id:
-            customer = Customer.objects.filter(id=customer_id).first()
+            customer = Customer.objects.filter(id=customer_id, papeleria=request.user.papeleria).first()
 
         seller = None
         if seller_username:
@@ -177,7 +181,8 @@ def create_sale(request):
             payment_method=payment_method,
             received=received,
             total=0,
-        )
+            papeleria=request.user.papeleria,
+        )   
 
         total = Decimal("0")
         for product, quantity in checked_items:
@@ -197,7 +202,7 @@ def create_sale(request):
 
     return JsonResponse(sale_to_dict(sale), status=201)
 
-
+@require_account
 def dashboard(request):
     """GET /api/dashboard/ — los números de la pantalla Panel."""
     if request.method != "GET":
@@ -205,7 +210,7 @@ def dashboard(request):
 
     today = timezone.now().date()
 
-    ventas_hoy = Sale.objects.filter(created_at__date=today)
+    ventas_hoy = Sale.objects.filter(papeleria=request.user.papeleria, created_at__date=today)
     total_hoy = sum(float(s.total) for s in ventas_hoy)
     count_hoy = ventas_hoy.count()
     ticket = round(total_hoy / count_hoy, 2) if count_hoy else 0
@@ -218,14 +223,14 @@ def dashboard(request):
             "stock": p.stock,
             "price": float(p.price),
         }
-        for p in Product.objects.filter(stock__lte=5).order_by("stock")
+        for p in Product.objects.filter(papeleria=request.user.papeleria, stock__lte=5).order_by("stock")
     ]
 
     # Ventas de los últimos 7 días, del más viejo al día de hoy.
     ventas_semana = []
     for i in range(6, -1, -1):
         day = today - timedelta(days=i)
-        day_sales = Sale.objects.filter(created_at__date=day)
+        day_sales = Sale.objects.filter(papeleria=request.user.papeleria, created_at__date=day)
         ventas_semana.append(
             {
                 "day": day.strftime("%a"),
@@ -235,7 +240,7 @@ def dashboard(request):
 
     # Los 4 productos más vendidos de todos los tiempos.
     top = (
-        SaleItem.objects.values("product__name")
+        SaleItem.objects.filter(sale__papeleria=request.user.papeleria).values("product__name")
         .annotate(vendidos=Sum("quantity"))
         .order_by("-vendidos")[:4]
     )
@@ -254,7 +259,7 @@ def dashboard(request):
         }
     )
 
-
+@require_account
 def reports(request):
     """GET /api/reports/ — los números de la pantalla Reportes del mes actual."""
     if request.method != "GET":
@@ -262,6 +267,7 @@ def reports(request):
 
     now = timezone.now()
     ventas_mes = Sale.objects.filter(
+        papeleria=request.user.papeleria,
         created_at__year=now.year, created_at__month=now.month
     )
     total_mes = sum(float(s.total) for s in ventas_mes)

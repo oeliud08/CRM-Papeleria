@@ -8,7 +8,7 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import ProtectedError
-
+from accounts.views import require_account
 from .models import Product
 
 def product_to_dict(product):
@@ -56,6 +56,7 @@ def validate_product_data(body):
     }, None
     
 @csrf_exempt
+@require_account
 def product_list(request):
     """GET /api/products/ — lista productos, con filtros opcionales.
 
@@ -63,7 +64,7 @@ def product_list(request):
     ?category=Arte -> filtra por categoría
     """
     if request.method == "GET":
-        products = Product.objects.all().order_by("name")
+        products = Product.objects.filter(papeleria=request.user.papeleria).order_by("name")
         search = request.GET.get("search")
         if search:
             products = products.filter(name__icontains=search)
@@ -84,20 +85,21 @@ def product_list(request):
             if error:
                 return JsonResponse({"error": error}, status=400)
     
-            product = Product.objects.create(**data)
+            product = Product.objects.create(papeleria=request.user.papeleria, **data)
             return JsonResponse(product_to_dict(product), status=201)
 
     return JsonResponse({"error": "Método no permitido"}, status=405)
 
 
 @csrf_exempt
+@require_account
 def product_detail(request, product_id):
     """GET /api/products/<id>/ — un solo producto.
     PUT /api/products/<id>/ — actualiza el producto.
     DELETE /api/products/<id>/ — elimina el producto.
     """
     try:
-        product = Product.objects.get(id=product_id)
+        product = Product.objects.get(id=product_id, papeleria=request.user.papeleria)
     except Product.DoesNotExist:
         return JsonResponse({"error": "Producto no encontrado"}, status=404)
 
