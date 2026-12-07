@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { getDashboard, getProducts } from "../services/api";
+import { getDashboard, getProducts, getSales } from "../services/api";
 import KpiCard from "../components/dashboard/KpiCard";
 import "./Panel.css";
 import SalesChart from "../components/dashboard/SalesChart";
 import TopProducts from "../components/dashboard/TopProducts";
 import LowStockTable from "../components/dashboard/LowStockTable";
+import SalesHistory from "../components/dashboard/SalesHistory";
 
 const DAY_NAMES = {
   Mon: "Lun",
@@ -24,14 +25,16 @@ const money = (n) => `$${Number(n).toLocaleString("es-MX")}`;
 const Panel = ({ onNewSale }) => {
   const [dashboard, setDashboard] = useState(null);
   const [products, setProducts] = useState([]);
+  const [sales, setSales] = useState([]); 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([getDashboard(), getProducts()])
-      .then(([dash, prods]) => {
+    Promise.all([getDashboard(), getProducts(), getSales()])
+      .then(([dash, prods, salesData]) => {
         setDashboard(dash);
         setProducts(prods);
+        setSales(salesData);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
@@ -105,6 +108,7 @@ const Panel = ({ onNewSale }) => {
         <TopProducts products={topProducts} />
       </div>
       <LowStockTable products={dashboard.stock_bajo} />
+      <SalesHistory sales={sales} />
     </div>
   );
 };

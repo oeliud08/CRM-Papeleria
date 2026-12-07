@@ -1,0 +1,39 @@
+.sales-history-card {
+  background: #fff;
+  border: 1px solid #e6e3db;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.sales-history-card h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.sales-history-subtitle {
+  margin: 4px 0 16px;
+  color: #707a8f;
+  font-size: 13px;
+}
+
+.sales-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.sales-history-table th {
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #707a8f;
+  border-bottom: 1px solid #e6e3db;
+  padding: 8px;
+}
+
+.sales-history-table td {
+  border-bottom: 1px solid #e6e3db;
+  padding: 10px 8px;
+  vertical-align: top;
+}

@@ -101,3 +101,7 @@ export async function accountLogout() {
     method: 'POST',
   });
 }
+
+export async function getSales(){
+  return request('/sales/');
+}
