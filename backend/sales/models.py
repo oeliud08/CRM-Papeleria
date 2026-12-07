@@ -11,6 +11,10 @@ class Customer(models.Model):
 
     name = models.CharField(max_length=100)
     phone = models.CharField(max_length=20, blank=True)
+    papeleria = models.ForeignKey(
+    "accounts.Papeleria", on_delete=models.CASCADE,
+    null=True, blank=True, related_name="customers"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -33,6 +37,10 @@ class Sale(models.Model):
     # Quién vendió, para el control de roles.
     seller = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    papeleria = models.ForeignKey(
+    "accounts.Papeleria", on_delete=models.CASCADE,
+    null=True, blank=True, related_name="sales"
     )
     payment_method = models.CharField(
         max_length=20, choices=PAYMENT_METHODS, default="efectivo"

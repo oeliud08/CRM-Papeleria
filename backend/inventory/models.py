@@ -27,6 +27,11 @@ class Product(models.Model):
     stock = models.PositiveIntegerField(default=0)
     barcode = models.CharField(max_length=50, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    papeleria = models.ForeignKey(
+    "accounts.Papeleria", on_delete=models.CASCADE,
+    null=True, blank=True, related_name="products"
+    )
 
     def __str__(self):
         return self.name
