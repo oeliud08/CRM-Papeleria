@@ -130,3 +130,17 @@ export async function createCustomer(customer) {
     body: JSON.stringify(customer),
   });
 }
+
+export async function cobrarFiado(customerId, data) {
+  return request('/customers/' + customerId + '/cobrar/', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function restockProduct(id, quantity) {
+  return request('/products/' + id + '/restock/', {
+    method: 'POST',
+    body: JSON.stringify({ quantity }),
+  });
+}

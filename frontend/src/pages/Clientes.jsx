@@ -3,6 +3,7 @@ import { getCustomers, createCustomer } from "../services/api";
 import KpiCard from "../components/dashboard/KpiCard";
 import ClientTable from "../components/clients/ClientTable";
 import "./Clientes.css";
+import CobrarModal from "../components/clients/CobrarModal";
 
 const money = (n) => `$${Number(n).toLocaleString("es-MX")}`;
 
@@ -27,6 +28,7 @@ const Clientes = () => {
   const [phone, setPhone] = useState("");
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [cobrarCliente, setCobrarCliente] = useState(null);
 
   const loadCustomers = async () => {
     try {
@@ -93,9 +95,27 @@ const Clientes = () => {
   const topValido = top && (top.month_total || 0) > 0;
 
   const kpis = [
-    { id: 1, label: "CLIENTES FRECUENTES", value: String(frecuentes), subtext: "Compran cada semana" },
-    { id: 2, label: "FIADO POR COBRAR", value: money(fiadoTotal), subtext: `${deudores} clientes deben`, alert: fiadoTotal > 0 },
-    { id: 3, label: "CLIENTE TOP DEL MES", value: topValido ? top.name : "—", subtext: topValido ? `${money(top.month_total)} en compras` : "Sin ventas este mes" },
+    {
+      id: 1,
+      label: "CLIENTES FRECUENTES",
+      value: String(frecuentes),
+      subtext: "Compran cada semana",
+    },
+    {
+      id: 2,
+      label: "FIADO POR COBRAR",
+      value: money(fiadoTotal),
+      subtext: `${deudores} clientes deben`,
+      alert: fiadoTotal > 0,
+    },
+    {
+      id: 3,
+      label: "CLIENTE TOP DEL MES",
+      value: topValido ? top.name : "—",
+      subtext: topValido
+        ? `${money(top.month_total)} en compras`
+        : "Sin ventas este mes",
+    },
   ];
 
   const tableClients = customers.map((c) => ({
@@ -108,9 +128,15 @@ const Clientes = () => {
       <div className="clientes-header">
         <div>
           <h1>Clientes</h1>
-          <p>{customers.length} clientes registrados • Fiado total por cobrar: {money(fiadoTotal)}</p>
+          <p>
+            {customers.length} clientes registrados • Fiado total por cobrar:{" "}
+            {money(fiadoTotal)}
+          </p>
         </div>
-        <button className="new-sale-button" onClick={() => setShowForm(!showForm)}>
+        <button
+          className="new-sale-button"
+          onClick={() => setShowForm(!showForm)}
+        >
           + Nuevo cliente
         </button>
       </div>
@@ -151,9 +177,25 @@ const Clientes = () => {
       </div>
       <ClientTable
         clients={tableClients}
-        onCollect={(c) => console.log("Cobrar fiado:", c.name)}
+        onCollect={(c) => setCobrarCliente(c)}
         onView={(c) => console.log("Ver cliente:", c.name)}
       />
+      {cobrarCliente && (
+        <CobrarModal
+          customer={cobrarCliente}
+          onClose={() => setCobrarCliente(null)}
+          onPaid={(updated) => {
+            setCustomers(
+              customers.map((c) =>
+                c.id === updated.id
+                  ? { ...updated, lastPurchase: formatLastPurchase(updated) }
+                  : c,
+              ),
+            );
+            setCobrarCliente(null);
+          }}
+        />
+      )}
     </div>
   );
 };

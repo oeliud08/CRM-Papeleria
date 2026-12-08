@@ -37,3 +37,29 @@
   padding: 10px 8px;
   vertical-align: top;
 }
+
+.sale-row {
+  cursor: pointer;
+}
+
+.sale-row:hover td {
+  background: #faf7f2;
+}
+
+.method-pill {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 600;
+  background: #faf7f2;
+  color: #1c2638;
+}
+
+.method-pill.fiado {
+  background: #fff5e0;
+  color: #9a6a00;
+}
+
+.method-pill.cobrado {
+  background: #e8f7ed;
+  color: #148c54;
+}

@@ -5,6 +5,7 @@ import TicketPanel from "../components/sales/TicketPanel";
 import PaymentMethods from "../components/sales/PaymentMethods";
 import ChangeCalculator from "../components/sales/ChangeCalculator";
 import "./Ventas.css";
+import FiadoModal from "../components/sales/FiadoModal";
 
 const Ventas = ({ user }) => {
   const [products, setProducts] = useState([]);
@@ -14,6 +15,7 @@ const Ventas = ({ user }) => {
   const [paymentMethod, setPaymentMethod] = useState("Efectivo");
   const [received, setReceived] = useState("");
   const [sending, setSending] = useState(false);
+  const [showFiado, setShowFiado] = useState(false);
 
   const total = ticket.reduce((sum, item) => sum + item.price * item.qty, 0);
 
@@ -74,6 +76,32 @@ const Ventas = ({ user }) => {
     }
   };
 
+  const handleFiar = async (customerId) => {
+    setError("");
+    setSending(true);
+    try {
+      const items = ticket.map((item) => ({
+        product_id: item.id,
+        quantity: item.qty,
+      }));
+      await createSale({
+        items,
+        payment_method: "fiado",
+        received: 0,
+        customer_id: customerId,
+        seller: user?.username,
+      });
+      setTicket([]);
+      setReceived("");
+      setShowFiado(false);
+      await loadProducts();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSending(false);
+    }
+  };
+
   const handleCancelar = () => {
     setTicket([]);
     setReceived("");
@@ -99,7 +127,7 @@ const Ventas = ({ user }) => {
           </div>
 
           <div className="ventas-ticket">
-            <TicketPanel ticket={ticket} onRemove={removeFromTicket}/>
+            <TicketPanel ticket={ticket} onRemove={removeFromTicket} />
             <PaymentMethods
               method={paymentMethod}
               onSelect={setPaymentMethod}
@@ -116,11 +144,25 @@ const Ventas = ({ user }) => {
             >
               {sending ? "Cobrando..." : `Cobrar • $${total.toFixed(2)}`}
             </button>
+            <button
+              className="fiar-button"
+              disabled={ticket.length === 0 || sending}
+              onClick={() => setShowFiado(true)}
+            >
+              Fiar • ${total.toFixed(2)}
+            </button>
             <button className="cancelar-button" onClick={handleCancelar}>
               Cancelar venta
             </button>
             <p className="ventas-note">El stock baja solo al cobrar.</p>
           </div>
+          {showFiado && (
+            <FiadoModal
+              total={total}
+              onClose={() => setShowFiado(false)}
+              onConfirm={handleFiar}
+            />
+          )}
         </div>
       )}
     </div>

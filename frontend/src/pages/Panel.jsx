@@ -12,6 +12,7 @@ import TopProducts from "../components/dashboard/TopProducts";
 import LowStockTable from "../components/dashboard/LowStockTable";
 import SalesHistory from "../components/dashboard/SalesHistory";
 import CajaModal from "../components/dashboard/CajaModal";
+import RestockModal from "../components/dashboard/RestockModal";
 
 const DAY_NAMES = {
   Mon: "Lun",
@@ -57,6 +58,7 @@ const Panel = ({ onNewSale, user }) => {
   const [showCaja, setShowCaja] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [restockProduct, setRestockProduct] = useState(null);
 
   useEffect(() => {
     Promise.all([getDashboard(), getProducts(), getSales(), getCajaHoy()])
@@ -104,12 +106,18 @@ const Panel = ({ onNewSale, user }) => {
     },
     {
       id: 3,
+      label: "FIADO HOY",
+      value: money(dashboard.fiado_hoy || 0),
+      subtext: "Por cobrar",
+    },
+    {
+      id: 4,
       label: "TICKET PROMEDIO",
       value: money(dashboard.ticket_promedio),
       subtext: "Por venta",
     },
     {
-      id: 4,
+      id: 5,
       label: "STOCK BAJO",
       value: `${dashboard.stock_bajo.length} productos`,
       subtext: "¡Reponer pronto!",
@@ -162,7 +170,10 @@ const Panel = ({ onNewSale, user }) => {
         <SalesChart data={weeklySales} />
         <TopProducts products={topProducts} />
       </div>
-      <LowStockTable products={dashboard.stock_bajo} />
+      <LowStockTable
+        products={dashboard.stock_bajo}
+        onRestock={setRestockProduct}
+      />
       <SalesHistory sales={sales} />
       {showCaja && caja && (
         <CajaModal
@@ -170,6 +181,17 @@ const Panel = ({ onNewSale, user }) => {
           onClose={() => setShowCaja(false)}
           onUpdated={(nuevaCaja) => {
             setCaja(nuevaCaja);
+            getDashboard()
+              .then(setDashboard)
+              .catch(() => {});
+          }}
+        />
+      )}
+      {restockProduct && (
+        <RestockModal
+          product={restockProduct}
+          onClose={() => setRestockProduct(null)}
+          onRestocked={() => {
             getDashboard()
               .then(setDashboard)
               .catch(() => {});

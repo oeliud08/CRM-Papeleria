@@ -11,6 +11,7 @@ class Customer(models.Model):
 
     name = models.CharField(max_length=100)
     phone = models.CharField(max_length=20, blank=True)
+    fiado = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     papeleria = models.ForeignKey(
     "accounts.Papeleria", on_delete=models.CASCADE,
     null=True, blank=True, related_name="customers"
@@ -28,6 +29,7 @@ class Sale(models.Model):
         ("efectivo", "Efectivo"),
         ("tarjeta", "Tarjeta"),
         ("transferencia", "Transferencia"),
+        ("fiado", "Fiado"),
     ]
 
     # None = público en general (venta sin cliente registrado).
@@ -47,6 +49,7 @@ class Sale(models.Model):
     )
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     received = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    fiado_cobrado = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -86,3 +89,28 @@ class CajaDia(models.Model):
 
     def __str__(self):
         return f"Caja {self.papeleria} {self.fecha}"
+
+class Abono(models.Model):
+    """Un pago contra el fiado de un cliente."""
+
+    PAYMENT_METHODS = [
+        ("efectivo", "Efectivo"),
+        ("tarjeta", "Tarjeta"),
+        ("transferencia", "Transferencia"),
+    ]
+
+    customer = models.ForeignKey(
+        Customer, on_delete=models.CASCADE, related_name="abonos"
+    )
+    papeleria = models.ForeignKey(
+        "accounts.Papeleria", on_delete=models.CASCADE,
+        null=True, blank=True, related_name="abonos"
+    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    payment_method = models.CharField(
+        max_length=20, choices=PAYMENT_METHODS, default="efectivo"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Abono ${self.amount} - {self.customer.name}"

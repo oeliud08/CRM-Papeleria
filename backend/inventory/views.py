@@ -135,3 +135,24 @@ def product_detail(request, product_id):
         return JsonResponse({"message": "Producto eliminado"}, status=200)
 
     return JsonResponse({"error": "Método no permitido"}, status=405)
+
+@csrf_exempt
+@require_account
+def restock_product(request, product_id):
+    """POST /api/products/<id>/restock/ {quantity} — suma stock al producto."""
+    if request.method != "POST":
+        return JsonResponse({"error": "Método no permitido"}, status=405)
+    try:
+        product = Product.objects.get(id=product_id, papeleria=request.user.papeleria)
+    except Product.DoesNotExist:
+        return JsonResponse({"error": "Producto no encontrado"}, status=404)
+    try:
+        body = json.loads(request.body)
+        quantity = int(body.get("quantity", 0))
+    except Exception:
+        return JsonResponse({"error": "Cantidad no válida"}, status=400)
+    if quantity <= 0:
+        return JsonResponse({"error": "La cantidad debe ser mayor a 0"}, status=400)
+    product.stock = product.stock + quantity
+    product.save()
+    return JsonResponse(product_to_dict(product))

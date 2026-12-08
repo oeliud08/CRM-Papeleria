@@ -1,0 +1,91 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 38, 56, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.sale-detail-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  width: 560px;
+  max-width: 92vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.sale-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sale-detail-header h2 {
+  margin: 0;
+  font-size: 28px;
+  color: #1c2638;
+}
+
+.sale-detail-close {
+  background: none;
+  border: none;
+  font-size: 32px;
+  line-height: 1;
+  color: #707a8f;
+  cursor: pointer;
+}
+
+.sale-detail-line {
+  font-size: 18px;
+  color: #1c2638;
+  margin: 10px 0;
+}
+
+.sale-detail-items {
+  margin: 20px 0;
+  border-top: 1px solid #e6e3db;
+}
+
+.sale-detail-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  color: #1c2638;
+  padding: 12px 0;
+  border-bottom: 1px solid #e6e3db;
+}
+
+.sale-detail-totals {
+  margin-top: 20px;
+}
+
+.sale-detail-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+  color: #1c2638;
+  padding: 8px 0;
+}
+
+.method-pill {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 600;
+  font-size: 16px;
+  background: #faf7f2;
+  color: #1c2638;
+}
+
+.method-pill.fiado {
+  background: #fff5e0;
+  color: #9a6a00;
+}
+
+.method-pill.cobrado {
+  background: #e8f7ed;
+  color: #148c54;
+}

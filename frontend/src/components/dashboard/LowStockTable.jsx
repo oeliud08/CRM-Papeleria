@@ -1,4 +1,5 @@
-const LowStockTable = ({ products }) => {
+
+const LowStockTable = ({ products, onRestock }) => {
   return (
     <div className="low-stock">
       <h3>Stock bajo — reponer pronto</h3>
@@ -25,7 +26,7 @@ const LowStockTable = ({ products }) => {
               <td>
                 <button
                   className="order-more-button"
-                  onClick={() => console.log("Pedir más:", product.name)}
+                  onClick={() => onRestock(product)}
                 >
                   Pedir más
                 </button>

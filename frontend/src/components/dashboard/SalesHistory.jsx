@@ -1,8 +1,12 @@
 import "./SalesHistory.css";
+import { useState } from "react";
+import SaleDetailModal from "./SaleDetailModal";
 
 const money = (n) => `$${Number(n).toLocaleString("es-MX")}`;
 
+
 const formatFechaHora = (iso) => {
+    
   return new Date(iso).toLocaleString("es-MX", {
     day: "2-digit",
     month: "2-digit",
@@ -20,14 +24,25 @@ const formatVendedor = (seller) => {
   return seller;
 };
 
-const formatMetodo = (method) => {
+const formatMetodo = (sale) => {
+  const method = sale.payment_method;
+  if (method === "fiado") return sale.fiado_cobrado ? "Cobrado" : "Fiado";
   if (method === "efectivo") return "Efectivo";
   if (method === "tarjeta") return "Tarjeta";
   if (method === "transferencia") return "Transferencia";
   return method || "—";
 };
 
+
+const methodPillClass = (sale) => {
+  if (sale.payment_method === "fiado") {
+    return sale.fiado_cobrado ? "method-pill cobrado" : "method-pill fiado";
+  }
+  return "method-pill";
+};
+
 const SalesHistory = ({ sales }) => {
+    const [selectedSale, setSelectedSale] = useState(null);
   return (
     <div className="sales-history-card">
       <h2>Registro de ventas</h2>
@@ -53,7 +68,11 @@ const SalesHistory = ({ sales }) => {
           </thead>
           <tbody>
             {sales.map((sale) => (
-              <tr key={sale.id}>
+              <tr
+                key={sale.id}
+                className="sale-row"
+                onClick={() => setSelectedSale(sale)}
+              >
                 <td>#{sale.id}</td>
                 <td>{formatFechaHora(sale.created_at)}</td>
                 <td>{formatVendedor(sale.seller)}</td>
@@ -64,7 +83,11 @@ const SalesHistory = ({ sales }) => {
                     </div>
                   ))}
                 </td>
-                <td>{formatMetodo(sale.payment_method)}</td>
+                <td>
+                  <span className={methodPillClass(sale)}>
+                    {formatMetodo(sale)}
+                  </span>
+                </td>
                 <td>{money(sale.total)}</td>
                 <td>{money(sale.received)}</td>
                 <td>{money(sale.change)}</td>
@@ -72,6 +95,12 @@ const SalesHistory = ({ sales }) => {
             ))}
           </tbody>
         </table>
+      )}
+      {selectedSale && (
+        <SaleDetailModal
+          sale={selectedSale}
+          onClose={() => setSelectedSale(null)}
+        />
       )}
     </div>
   );

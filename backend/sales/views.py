@@ -18,7 +18,7 @@ from accounts.views import require_account
 from inventory.models import Product
 from .models import CajaDia, Customer, Sale, SaleItem
 from .models import Customer, Sale, SaleItem
-
+from .models import Abono, CajaDia, Customer, Sale, SaleItem
 
 def sale_to_dict(sale):
     """Convierte una venta (con sus renglones) a un diccionario JSON."""
@@ -27,12 +27,14 @@ def sale_to_dict(sale):
         "customer": sale.customer.name if sale.customer else "Público en general",
         "seller": sale.seller.username if sale.seller else None,
         "payment_method": sale.payment_method,
+        "fiado_cobrado": sale.fiado_cobrado,
         "total": float(sale.total),
         "received": float(sale.received),
         "change": float(sale.received - sale.total),
         "created_at": sale.created_at.isoformat(),
         "items": [
             {
+                "id": item.id,
                 "product": item.product.name,
                 "quantity": item.quantity,
                 "price": float(item.price),
@@ -45,19 +47,24 @@ def sale_to_dict(sale):
 def customer_to_dict(customer):
     """Convierte un cliente a un diccionario JSON.
 
-    El fiado es 0 por ahora: el hermano no vende fiado hoy.
     El campo existe para cuando se ocupe.
     """
     sales = Sale.objects.filter(customer=customer)
     last = sales.order_by("-created_at").first()
     total = sum(float(s.total) for s in sales)
+    today = timezone.localdate()    
+    month_sales = sales.filter(created_at__year=today.year, created_at__month=today.month)
+    month_total = sum(float(s.total) for s in month_sales)
+    
     return {
         "id": customer.id,
         "name": customer.name,
         "phone": customer.phone,
         "last_purchase": last.created_at.date().isoformat() if last else None,
+        "last_total": float(last.total) if last else 0,
         "total": total,
-        "fiado": 0,
+        "month_total": month_total,
+        "fiado": float(customer.fiado),
     }
 
 
@@ -136,6 +143,12 @@ def create_sale(request):
     payment_method = body.get("payment_method", "efectivo")
     received = Decimal(str(body.get("received", 0)))
     customer_id = body.get("customer_id")
+    
+    if payment_method == "fiado" and not customer_id:
+        return JsonResponse(
+        {"error": "Para fiar, elige un cliente"}, status=400
+    )
+    
     seller_username = body.get("seller")
 
     # Paso 1: revisar TODO antes de tocar la base de datos.
@@ -199,6 +212,10 @@ def create_sale(request):
 
         sale.total = total
         sale.save()
+        
+        if payment_method == "fiado" and customer:
+            customer.fiado = customer.fiado + total
+            customer.save()
 
     return JsonResponse(sale_to_dict(sale), status=201)
 
@@ -208,16 +225,25 @@ def dashboard(request):
     if request.method != "GET":
         return JsonResponse({"error": "Método no permitido"}, status=405)
 
-    today = timezone.now().date()
-
+    today = timezone.localdate()
     ventas_hoy = Sale.objects.filter(papeleria=request.user.papeleria, created_at__date=today)
     total_hoy = sum(float(s.total) for s in ventas_hoy)
     count_hoy = ventas_hoy.count()
+    fiado_hoy = sum(
+    float(s.total)
+    for s in ventas_hoy.filter(payment_method="fiado", fiado_cobrado=False)
+)
     efectivo_hoy = sum(float(s.total) for s in ventas_hoy.filter(payment_method="efectivo"))
+    abonos_efectivo_hoy = sum(
+    float(a.amount)
+    for a in Abono.objects.filter(
+        papeleria=request.user.papeleria, created_at__date=today, payment_method="efectivo"
+        )
+    )
     caja, _ = CajaDia.objects.get_or_create(
         papeleria=request.user.papeleria, fecha=today, defaults={"fondo_inicial": 0}
     )
-    dinero_en_caja = round(float(caja.fondo_inicial) + efectivo_hoy, 2)
+    dinero_en_caja = round(float(caja.fondo_inicial) + efectivo_hoy + abonos_efectivo_hoy, 2)
     ticket = round(total_hoy / count_hoy, 2) if count_hoy else 0
 
     stock_bajo = [
@@ -261,6 +287,7 @@ def dashboard(request):
             "stock_bajo": stock_bajo,
             "ventas_semana": ventas_semana,
             "top_productos": top_list,
+            "fiado_hoy": round(fiado_hoy, 2),
         }
     )
 
@@ -312,7 +339,7 @@ def reports(request):
     )
 
 def _caja_hoy_data(request):
-    today = timezone.now().date()
+    today = timezone.localdate()
     papeleria = request.user.papeleria
     caja, _ = CajaDia.objects.get_or_create(
         papeleria=papeleria, fecha=today, defaults={"fondo_inicial": 0}
@@ -321,7 +348,13 @@ def _caja_hoy_data(request):
     efectivo = sum(float(s.total) for s in ventas_hoy.filter(payment_method="efectivo"))
     tarjeta = sum(float(s.total) for s in ventas_hoy.filter(payment_method="tarjeta"))
     transferencia = sum(float(s.total) for s in ventas_hoy.filter(payment_method="transferencia"))
-    esperado = round(float(caja.fondo_inicial) + efectivo, 2)
+    abonos_efectivo = sum(
+    float(a.amount)
+    for a in Abono.objects.filter(
+        papeleria=papeleria, created_at__date=today, payment_method="efectivo"
+        )
+    )
+    esperado = round(float(caja.fondo_inicial) + efectivo + abonos_efectivo, 2)
     diferencia = None
     if caja.cerrado and caja.contado is not None:
         diferencia = round(float(caja.contado) - esperado, 2)
@@ -335,6 +368,7 @@ def _caja_hoy_data(request):
         "contado": float(caja.contado) if caja.contado is not None else None,
         "diferencia": diferencia,
         "cerrado": caja.cerrado,
+        "abonos_efectivo": round(abonos_efectivo, 2),
     }
 
 
@@ -359,7 +393,7 @@ def set_fondo(request):
         return JsonResponse({"error": "Fondo no válido"}, status=400)
     if fondo < 0:
         return JsonResponse({"error": "El fondo no puede ser negativo"}, status=400)
-    today = timezone.now().date()
+    today = timezone.localdate()
     caja, _ = CajaDia.objects.get_or_create(
         papeleria=request.user.papeleria, fecha=today, defaults={"fondo_inicial": 0}
     )
@@ -383,7 +417,7 @@ def hacer_corte(request):
         return JsonResponse({"error": "Cantidad contada no válida"}, status=400)
     if contado < 0:
         return JsonResponse({"error": "La cantidad no puede ser negativa"}, status=400)
-    today = timezone.now().date()
+    today = timezone.localdate()
     caja, _ = CajaDia.objects.get_or_create(
         papeleria=request.user.papeleria, fecha=today, defaults={"fondo_inicial": 0}
     )
@@ -393,3 +427,38 @@ def hacer_corte(request):
     caja.cerrado = True
     caja.save()
     return JsonResponse(_caja_hoy_data(request))
+
+@csrf_exempt
+@require_account
+def cobrar_fiado(request, customer_id):
+    """POST /api/customers/<id>/cobrar/ {amount, payment_method} — cobra el fiado."""
+    if request.method != "POST":
+        return JsonResponse({"error": "Método no permitido"}, status=405)
+    try:
+        customer = Customer.objects.get(id=customer_id, papeleria=request.user.papeleria)
+    except Customer.DoesNotExist:
+        return JsonResponse({"error": "Cliente no encontrado"}, status=404)
+    try:
+        body = json.loads(request.body)
+        amount = Decimal(str(body.get("amount", 0)))
+    except Exception:
+        return JsonResponse({"error": "Cantidad no válida"}, status=400)
+    payment_method = body.get("payment_method", "efectivo")
+    if amount <= 0:
+        return JsonResponse({"error": "La cantidad debe ser mayor a 0"}, status=400)
+    if amount > customer.fiado:
+        return JsonResponse({"error": "No puedes cobrar más de lo que debe"}, status=400)
+    with transaction.atomic():
+        Abono.objects.create(
+            customer=customer,
+            papeleria=request.user.papeleria,
+            amount=amount,
+            payment_method=payment_method,
+        )
+        customer.fiado = customer.fiado - amount
+        customer.save()
+        if customer.fiado == 0:
+            Sale.objects.filter(
+                customer=customer, payment_method="fiado", fiado_cobrado=False
+            ).update(fiado_cobrado=True)
+    return JsonResponse(customer_to_dict(customer))
