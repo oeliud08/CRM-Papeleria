@@ -475,3 +475,15 @@ def cobrar_fiado(request, customer_id):
         remaining -= pago
             
     return JsonResponse(customer_to_dict(customer))
+
+@require_account
+def customer_sales(request, customer_id):
+    """GET /api/customers/<id>/sales/ — ventas de un cliente, de la más nueva a la más vieja."""
+    try:
+        customer = Customer.objects.get(id=customer_id, papeleria=request.user.papeleria)
+    except Customer.DoesNotExist:
+        return JsonResponse({"error": "Cliente no encontrado"}, status=404)
+    sales = Sale.objects.filter(
+        customer=customer, papeleria=request.user.papeleria
+    ).order_by("-created_at")
+    return JsonResponse([sale_to_dict(s) for s in sales], safe=False)

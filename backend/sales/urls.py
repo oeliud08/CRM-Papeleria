@@ -12,4 +12,5 @@ urlpatterns = [
     path("caja/fondo/", views.set_fondo, name="caja-fondo"),
     path("caja/corte/", views.hacer_corte, name="caja-corte"),
     path("customers/<int:customer_id>/cobrar/", views.cobrar_fiado, name="customer-cobrar"),
+    path("customers/<int:customer_id>/sales/", views.customer_sales, name="customer-sales"),
 ]
