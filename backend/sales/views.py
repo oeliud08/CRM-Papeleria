@@ -457,8 +457,21 @@ def cobrar_fiado(request, customer_id):
         )
         customer.fiado = customer.fiado - amount
         customer.save()
-        if customer.fiado == 0:
-            Sale.objects.filter(
-                customer=customer, payment_method="fiado", fiado_cobrado=False
-            ).update(fiado_cobrado=True)
+        
+        # Repartir el abono entre las ventas fiadas sin cobrar,
+        # de la más vieja a la más nueva.
+        remaining = amount
+        for sale in Sale.objects.filter(
+        customer=customer, payment_method="fiado", fiado_cobrado=False
+        ).order_by("created_at"):
+            if remaining <= 0:
+                break
+        pendiente = sale.total - sale.received
+        pago = min(pendiente, remaining)
+        sale.received = sale.received + pago
+        if sale.received >= sale.total:
+            sale.fiado_cobrado = True
+        sale.save()
+        remaining -= pago
+            
     return JsonResponse(customer_to_dict(customer))
