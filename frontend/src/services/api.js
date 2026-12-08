@@ -144,3 +144,7 @@ export async function restockProduct(id, quantity) {
     body: JSON.stringify({ quantity }),
   });
 }
+
+export async function getCustomerSales(customerId) {
+  return request('/customers/' + customerId + '/sales/');
+}

@@ -6,7 +6,7 @@ const allMenuItems = ['Ventas', 'Panel', 'Inventario', 'Clientes', 'Reportes']
 
 const Sidebar = ({active, onSelect, role, onLogout}) => {
     const [nombreNegocio, setNombreNegocio] = useState('Papelería')
-    const menuItems = role === 'empleado' ? ['Ventas'] : allMenuItems
+    const menuItems = role === 'empleado' ? ['Ventas', 'Clientes'] : allMenuItems
     
   return (
     <aside className="sidebar">

@@ -4,6 +4,7 @@ import KpiCard from "../components/dashboard/KpiCard";
 import ClientTable from "../components/clients/ClientTable";
 import "./Clientes.css";
 import CobrarModal from "../components/clients/CobrarModal";
+import ClientDetailModal from "../components/clients/ClientDetailModal";
 
 const money = (n) => `$${Number(n).toLocaleString("es-MX")}`;
 
@@ -29,6 +30,7 @@ const Clientes = () => {
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const [cobrarCliente, setCobrarCliente] = useState(null);
+  const [verCliente, setVerCliente] = useState(null);
 
   const loadCustomers = async () => {
     try {
@@ -178,7 +180,7 @@ const Clientes = () => {
       <ClientTable
         clients={tableClients}
         onCollect={(c) => setCobrarCliente(c)}
-        onView={(c) => console.log("Ver cliente:", c.name)}
+        onView={(c) => setVerCliente(c)}
       />
       {cobrarCliente && (
         <CobrarModal
@@ -194,6 +196,12 @@ const Clientes = () => {
             );
             setCobrarCliente(null);
           }}
+        />
+      )}
+      {verCliente && (
+        <ClientDetailModal
+          customer={verCliente}
+          onClose={() => setVerCliente(null)}
         />
       )}
     </div>
